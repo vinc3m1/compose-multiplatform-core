@@ -103,7 +103,7 @@ class ComposeSceneMediatorUnitTest {
         coroutineContext = coroutineContext,
         navigationEventInput = IosBackNavigationEventInput(
             frameChoreographer = frameChoreographer,
-            density = Density(1f),
+            density = { Density(1f) },
             initialLayoutDirection = LayoutDirection.Ltr,
             getTopLeftOffsetInWindow = { IntOffset.Zero },
             endEdgePanGestureBehavior = EndEdgePanGestureBehavior.Disabled,

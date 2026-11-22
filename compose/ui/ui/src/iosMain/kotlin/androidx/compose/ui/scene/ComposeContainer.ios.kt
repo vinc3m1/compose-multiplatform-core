@@ -33,7 +33,6 @@ import androidx.compose.ui.uikit.ComposeContainerConfiguration
 import androidx.compose.ui.uikit.PreferredSizeReportingStrategy
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.uikit.PlistSanityCheck
-import androidx.compose.ui.uikit.density
 import androidx.compose.ui.uikit.embedSubview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -304,7 +303,7 @@ internal class ComposeContainer(
 
         val backNavigationEventInput = IosBackNavigationEventInput(
             frameChoreographer = frameChoreographer,
-            density = view.density,
+            density = { windowContext.screenDensity },
             initialLayoutDirection = layoutDirection,
             getTopLeftOffsetInWindow = { IntOffset.Zero }, // full screen
             endEdgePanGestureBehavior = configuration.endEdgePanGestureBehavior

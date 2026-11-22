@@ -53,7 +53,7 @@ import platform.darwin.NSUIntegerMax
 
 internal class IosBackNavigationEventInput(
     private val frameChoreographer: FrameChoreographer,
-    private val density: Density,
+    private val density: () -> Density,
     initialLayoutDirection: LayoutDirection,
     private val endEdgePanGestureBehavior: EndEdgePanGestureBehavior,
     private val getTopLeftOffsetInWindow: () -> IntOffset
@@ -215,7 +215,7 @@ internal class IosBackNavigationEventInput(
                         return
                     }
                     val touch = recognizer.locationOfTouch(0u, view).toDpOffset()
-                    val eventOffset = touch.toOffset(density) - getTopLeftOffsetInWindow().toOffset()
+                    val eventOffset = touch.toOffset(density()) - getTopLeftOffsetInWindow().toOffset()
                     initialGestureOffset = eventOffset
                     dispatchOnEventStarted(
                         recognizer,
@@ -237,11 +237,11 @@ internal class IosBackNavigationEventInput(
                     if (recognizer.numberOfTouches == 0uL || recognizer.numberOfTouches == NSUIntegerMax) {
                         return
                     }
-                    val touch = recognizer.locationOfTouch(0u, view).toDpOffset().toOffset(density)
+                    val touch = recognizer.locationOfTouch(0u, view).toDpOffset().toOffset(density())
                     val eventOffset = touch - getTopLeftOffsetInWindow().toOffset()
 
                     val leftEdge = recognizer.edges == UIRectEdgeLeft
-                    val width = with(density) {
+                    val width = with(density()) {
                         view.bounds.toDpRect().width.toPx()
                     }
 

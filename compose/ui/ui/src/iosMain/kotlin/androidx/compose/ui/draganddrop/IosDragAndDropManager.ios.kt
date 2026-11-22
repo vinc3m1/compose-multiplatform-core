@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.PlatformDragAndDropManager
 import androidx.compose.ui.platform.PlatformDragAndDropSource
 import androidx.compose.ui.platform.toUIImage
 import androidx.compose.ui.scene.ComposeSceneDragAndDropNode
+import androidx.compose.ui.uikit.screenScale
 import androidx.compose.ui.uikit.utils.CMPDragInteractionProxy
 import androidx.compose.ui.uikit.utils.CMPDropInteractionProxy
 import androidx.compose.ui.unit.Density
@@ -86,7 +87,7 @@ private class DragSessionContext(
             "Can't generate UITargetedDragPreview for a view, detached from the window"
         }
 
-        val density = Density(density = window.screen.scale.toFloat())
+        val density = Density(density = window.screenScale.toFloat())
 
         val decorationCgRect = decorationSize
             .toRect()
@@ -212,7 +213,7 @@ internal class IosDragAndDropManager(
                 }
             }
 
-            val density = Density(density = view.window?.screen?.scale?.toFloat() ?: 1f)
+            val density = Density(density = view.window?.screenScale?.toFloat() ?: 1f)
             val offset = session
                 .locationInView(view)
                 .useContents { toDpOffset() }

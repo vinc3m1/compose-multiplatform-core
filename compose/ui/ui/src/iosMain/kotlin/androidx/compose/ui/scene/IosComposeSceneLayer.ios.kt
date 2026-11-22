@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.PlatformArchitectureComponentsOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.uikit.ComposeContainerConfiguration
 import androidx.compose.ui.uikit.LocalUIViewController
-import androidx.compose.ui.uikit.density
 import androidx.compose.ui.uikit.embedSubview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -95,7 +94,7 @@ internal class IosComposeSceneLayer(
 
     private val navigationEventInput = IosBackNavigationEventInput(
         frameChoreographer = frameChoreographer,
-        density = interactionView.density,
+        density = { windowContext.screenDensity },
         initialLayoutDirection = initialLayoutDirection,
         getTopLeftOffsetInWindow = { boundsInWindow.topLeft },
         endEdgePanGestureBehavior = configuration.endEdgePanGestureBehavior
