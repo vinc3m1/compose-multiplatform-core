@@ -166,6 +166,18 @@ internal class ComposeLayersViewController(
         }
     }
 
+    /**
+     * Applies the new scale after the window moved to a screen with another scale.
+     */
+    fun onScreenScaleChanged() {
+        if (windowContext.updateScreenScale()) {
+            layersCache.withCopy { layers ->
+                layers.fastForEach { it.onScreenScaleChanged() }
+            }
+            composeContainerView.setNeedsLayout()
+        }
+    }
+
     private fun measureAndLayoutLayers() = layersCache.withCopy { layers ->
         layers.fastForEach { it.doMeasureAndLayout() }
     }

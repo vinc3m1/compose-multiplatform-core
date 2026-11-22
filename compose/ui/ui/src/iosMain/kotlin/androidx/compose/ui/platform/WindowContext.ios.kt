@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.size
 import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.uikit.screenScale
 import androidx.compose.ui.window.SceneActiveStateListener
 import kotlinx.cinterop.useContents
 import platform.UIKit.UIView
@@ -56,10 +57,26 @@ internal class WindowContext {
     var window: UIWindow? = null
         set(value) {
             field = value
-            value?.let { _screenDensity = Density(it.screen.scale.toFloat()) }
+            value?.let { _screenDensity = Density(it.screenScale.toFloat()) }
             _windowInfo.isWindowFocused = sceneFocusObserver.isSceneActive
             updateWindowContainerSize()
         }
+
+    /**
+     * Reads the scale of the screen [window] is displayed on again, after the window may have moved
+     * to a screen with another scale.
+     *
+     * @return Whether the scale changed.
+     */
+    fun updateScreenScale(): Boolean {
+        val scale = window?.screenScale?.toFloat() ?: return false
+        if (scale == _screenDensity.density) {
+            return false
+        }
+        _screenDensity = Density(scale)
+        updateWindowContainerSize()
+        return true
+    }
 
     private var isAnimating = false
     fun prepareAndGetSizeTransitionAnimation(

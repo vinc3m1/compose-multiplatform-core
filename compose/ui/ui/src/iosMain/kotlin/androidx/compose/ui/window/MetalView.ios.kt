@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.window
 
+import androidx.compose.ui.uikit.screenScale
 import androidx.compose.ui.viewinterop.InteropSyncTransaction
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.readValue
@@ -111,6 +112,7 @@ private class LegacyMetalView(
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateCanvasBackgroundColor()
+        updateContentScaleFactor()
     }
 
     private fun updateCanvasBackgroundColor() {
@@ -132,8 +134,19 @@ private class LegacyMetalView(
     override fun didMoveToWindow() {
         super.didMoveToWindow()
 
-        val screen = window?.screen ?: return
-        contentScaleFactor = screen.scale
+        updateContentScaleFactor()
+    }
+
+    /**
+     * Follows the scale of the screen the window is displayed on, which changes when the window
+     * moves to a screen with another scale.
+     */
+    private fun updateContentScaleFactor() {
+        val scale = window?.screenScale ?: return
+        if (contentScaleFactor != scale) {
+            contentScaleFactor = scale
+            updateMetalLayerSize()
+        }
     }
 
     override fun layoutSubviews() {

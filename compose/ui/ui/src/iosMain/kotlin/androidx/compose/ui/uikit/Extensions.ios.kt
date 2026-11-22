@@ -31,9 +31,19 @@ internal val UIView.density: Density
         // TODO: It's a code smell that we have to retrive a default UIScreen here.
         //   We probably should reorder the code so that density is either injected from outside
         //   or view is attached to a window before this is called.
-        val screen = if (this is UIWindow) screen else window?.screen ?: UIScreen.mainScreen
-        return Density(screen.scale.toFloat())
+        val window = if (this is UIWindow) this else window
+        return Density((window?.screenScale ?: UIScreen.mainScreen.scale).toFloat())
     }
+
+/**
+ * The scale of the screen this window is displayed on.
+ *
+ * It changes when the window moves to a screen with another scale, such as an iPad app on a Mac
+ * moved between a Retina display and an external non-Retina one, or a window moved to an external
+ * display in Stage Manager. UIKit reports the change through the window's `displayScale` trait.
+ */
+internal val UIWindow.screenScale: Double
+    get() = traitCollection.displayScale.takeIf { it > 0.0 } ?: screen.scale
 
 internal fun Color.toUIColor(): UIColor? =
     if (this == Color.Unspecified) {

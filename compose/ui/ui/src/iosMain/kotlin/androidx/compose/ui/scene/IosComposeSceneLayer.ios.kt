@@ -268,4 +268,8 @@ internal class IosComposeSceneLayer(
     fun setComposeSceneFontScale(fontScale: Float) {
         mediator.setComposeSceneFontScale(fontScale)
     }
+
+    fun onScreenScaleChanged() {
+        mediator.onScreenScaleChanged()
+    }
 }

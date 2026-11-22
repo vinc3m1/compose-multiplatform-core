@@ -205,6 +205,19 @@ internal class ComposeContainer(
     private fun onTraitCollectionDidChange() {
         fontScaleProvider.onTraitCollectionDidChange()
         layoutDirection = view.effectiveUserInterfaceLayoutDirection.asLayoutDirection()
+        if (windowContext.updateScreenScale()) {
+            onScreenScaleChanged()
+        }
+    }
+
+    /**
+     * Applies the new scale after the window moved to a screen with another scale, so the scene
+     * density, the scene size and the Metal drawable keep matching each other.
+     */
+    private fun onScreenScaleChanged() {
+        mediator?.onScreenScaleChanged()
+        layersHolder?.layersViewController?.onScreenScaleChanged()
+        view.setNeedsLayout()
     }
 
     private fun onDidMoveToWindow(window: UIWindow?) {

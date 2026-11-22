@@ -310,6 +310,17 @@ internal class ComposeSceneMediator(
     }
 
     /**
+     * Applies the scale of the screen after the window moved to a screen with another scale: the
+     * scene keeps its font scale, and its size and interaction bounds are calculated again.
+     */
+    fun onScreenScaleChanged() {
+        if (isActive) {
+            scene.density = Density(screenDensity.density, composeSceneDensity.fontScale)
+        }
+        updateLayout()
+    }
+
+    /**
      * Density of the hosting UIKit screen.
      *
      * This value is intentionally separate from [composeSceneDensity] so we can support setting

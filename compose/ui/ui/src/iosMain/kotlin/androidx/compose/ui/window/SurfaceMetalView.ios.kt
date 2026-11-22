@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.window
 
+import androidx.compose.ui.uikit.screenScale
 import androidx.compose.ui.uikit.utils.CMPMetalLayer
 import androidx.compose.ui.viewinterop.InteropSyncTransaction
 import kotlin.time.Duration.Companion.milliseconds
@@ -92,6 +93,7 @@ internal class SurfaceMetalView(
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateCanvasBackgroundColor()
+        updateContentScaleFactor()
     }
 
     private fun updateCanvasBackgroundColor() {
@@ -139,10 +141,20 @@ internal class SurfaceMetalView(
 
         cancelPendingDrawableDrain()
 
-        val screen = window?.screen ?: return
+        updateContentScaleFactor()
+    }
 
-        contentScaleFactor = screen.scale
-        metalLayer.contentsScale = screen.scale
+    /**
+     * Follows the scale of the screen the window is displayed on, which changes when the window
+     * moves to a screen with another scale.
+     */
+    private fun updateContentScaleFactor() {
+        val scale = window?.screenScale ?: return
+        if (contentScaleFactor != scale || metalLayer.contentsScale != scale) {
+            contentScaleFactor = scale
+            metalLayer.contentsScale = scale
+            updateMetalLayerSize()
+        }
     }
 
     override fun layoutSubviews() {
