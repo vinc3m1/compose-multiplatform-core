@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>org.jetbrains.compose.ui</groupId>
+  <artifactId>ui-iossimulatorarm64</artifactId>
+  <versioning>
+    <latest>1.12.2-noodler.1</latest>
+    <release>1.12.2-noodler.1</release>
+    <versions>
+      <version>1.12.2-noodler.1</version>
+    </versions>
+  </versioning>
+</metadata>
