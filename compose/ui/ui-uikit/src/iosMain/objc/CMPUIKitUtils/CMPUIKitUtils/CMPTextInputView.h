@@ -17,6 +17,23 @@
 #import <UIKit/UIKit.h>
 #import "CMPMacros.h"
 
+/// A private UITextInput method that UIKit calls in an iOS app on a Mac to apply text that macOS
+/// changed, such as a text replacement ("->" to "→") or a smart dash ("--" to "—"), from
+/// -[UIKBInputDelegateManager replaceAnnotationRange:contextBeforeLength:withAnnotatedString:relativeReplacementRange:].
+/// UITextField and UITextView implement it. An input view that doesn't ignores the change, though
+/// UIKit still moves the selection by the change in length, so macOS's copy of the text stays out
+/// of step with the field's. Declared so that Compose's input views can implement it.
+@protocol CMPTextInputAnnotatedReplacement <NSObject>
+
+/// Sets the text in `range` to the string of `annotatedString`, which is usually the text the range
+/// already holds, with annotations only. `relativeReplacementRange` is NSNotFound or the part that
+/// changed; the whole string can be compared with the range's text either way.
+- (void)replaceRange:(nullable UITextRange *)range
+ withAnnotatedString:(nullable NSAttributedString *)annotatedString
+relativeReplacementRange:(NSRange)relativeReplacementRange;
+
+@end
+
 @interface CMPTextInputView : UIView <UITextInput>
 
 NS_ASSUME_NONNULL_BEGIN

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.toTextRange
 import androidx.compose.ui.platform.toUITextRange
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.uikit.utils.CMPEditMenuView
+import androidx.compose.ui.uikit.utils.CMPTextInputAnnotatedReplacementProtocol
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
@@ -39,6 +40,7 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGRectNull
 import platform.CoreGraphics.CGRectZero
+import platform.Foundation.NSAttributedString
 import platform.Foundation.NSComparisonResult
 import platform.Foundation.NSDictionary
 import platform.Foundation.NSOrderedAscending
@@ -77,7 +79,7 @@ import platform.darwin.NSInteger
 internal class ComposeTextInputView(
     private val doubleTapTimeoutMillis: Long,
 ) : CMPEditMenuView(frame = CGRectZero.readValue()),
-    UIKeyInputProtocol, UITextInputProtocol {
+    UIKeyInputProtocol, UITextInputProtocol, CMPTextInputAnnotatedReplacementProtocol {
     private var _inputDelegate: UITextInputDelegateProtocol? = null
     var input: TextEditingDelegate? = null
         set(value) {
@@ -214,6 +216,23 @@ internal class ComposeTextInputView(
     override fun replaceRange(range: UITextRange, withText: String) {
         val textRange = range.toTextRange() ?: return
         input?.replaceRange(textRange, withText)
+    }
+
+    /**
+     * Applies text that macOS changed in an iOS app on a Mac, such as a text replacement or a smart
+     * dash, through UIKit's private `replaceRange:withAnnotatedString:relativeReplacementRange:`.
+     * See [CMPTextInputAnnotatedReplacementProtocol]. Without it the text isn't replaced, but UIKit
+     * still moves the selection by the change in length, so macOS's copy of the text no longer
+     * matches and later keys move the caret to the wrong place.
+     */
+    override fun replaceRange(
+        range: UITextRange?,
+        withAnnotatedString: NSAttributedString?,
+        relativeReplacementRange: CValue<NSRange>
+    ) {
+        val textRange = range?.toTextRange() ?: return
+        val text = withAnnotatedString?.string ?: return
+        input?.replaceRangeWithAnnotatedText(textRange, text)
     }
 
     override fun setSelectedTextRange(selectedTextRange: UITextRange?) {

@@ -116,6 +116,16 @@ internal interface TextEditingDelegate {
     fun replaceRange(range: TextRange, text: String)
 
     /**
+     * Sets the text in [range] to [text], keeping the selection on the same text, as UIKit's
+     * private `replaceRange:withAnnotatedString:relativeReplacementRange:` asks. In an iOS app on a
+     * Mac, macOS calls it to apply a text replacement or smart punctuation, and after most other
+     * keys with the text the range already holds.
+     * @param range A range of text in a document.
+     * @param text The text the range should hold.
+     */
+    fun replaceRangeWithAnnotatedText(range: TextRange, text: String)
+
+    /**
      * Inserts the provided text and marks it to indicate that it is part of an active input session.
      * Setting marked text either replaces the existing marked text or,
      * if none is present, inserts it in place of the current selection.
@@ -323,6 +333,62 @@ internal fun UITextRange.toTextRange(): TextRange? {
     val end = (end() as? TextInputPosition)?.position ?: return null
     return TextRange(start, end)
 }
+
+/**
+ * The edit that sets [range] of [text] to [replacement]: only the part that differs is replaced,
+ * so text around it isn't touched. Returns `null` when the range already holds [replacement].
+ *
+ * The [selection] is mapped onto the new text: offsets after the replaced part move by the change
+ * in length, and offsets inside it move to the end of the inserted text, as UITextField does.
+ */
+internal fun annotatedReplacementEdit(
+    text: String,
+    selection: TextRange,
+    range: TextRange,
+    replacement: String,
+): TextReplacementEdit? {
+    val old = text.substring(range.min, range.max)
+    if (old == replacement) return null
+    var prefix = 0
+    while (prefix < old.length && prefix < replacement.length && old[prefix] == replacement[prefix]) {
+        prefix++
+    }
+    // Don't split a surrogate pair.
+    if (prefix > 0 && old[prefix - 1].isHighSurrogate()) prefix--
+    var suffix = 0
+    while (
+        suffix < old.length - prefix &&
+        suffix < replacement.length - prefix &&
+        old[old.length - 1 - suffix] == replacement[replacement.length - 1 - suffix]
+    ) {
+        suffix++
+    }
+    if (suffix > 0 && old[old.length - suffix].isLowSurrogate()) suffix--
+
+    val start = range.min + prefix
+    val end = range.max - suffix
+    val inserted = replacement.substring(prefix, replacement.length - suffix)
+    val delta = inserted.length - (end - start)
+    fun map(offset: Int) = when {
+        offset >= end -> offset + delta
+        offset > start -> start + inserted.length
+        else -> offset
+    }
+    return TextReplacementEdit(
+        range = TextRange(start, end),
+        text = inserted,
+        selection = TextRange(map(selection.start), map(selection.end)),
+    )
+}
+
+/**
+ * Replace [range] with [text], then set the selection to [selection].
+ */
+internal data class TextReplacementEdit(
+    val range: TextRange,
+    val text: String,
+    val selection: TextRange,
+)
 
 // A TextRange for a backward selection is reversed. UIKit callers measure a range from its start to
 // its end: the Writing Tools button on a Mac reads a negative length and crashes, and isEmpty()

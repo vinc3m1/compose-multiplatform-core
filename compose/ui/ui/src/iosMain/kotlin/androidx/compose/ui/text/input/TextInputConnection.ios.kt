@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.platform.SkikoUITextInputTraits
 import androidx.compose.ui.platform.TextEditingDelegate
 import androidx.compose.ui.platform.UIKitNativeTextInputContextMenuCustomAction
+import androidx.compose.ui.platform.annotatedReplacementEdit
 import androidx.compose.ui.platform.getUITextInputTraits
 import androidx.compose.ui.scene.ComposeSceneFocusManager
 import androidx.compose.ui.text.TextRange
@@ -367,6 +368,20 @@ internal abstract class TextInputConnection(
             setComposingRegion(range.start, range.end)
             setComposingText(text, 1)
             finishComposingText()
+        }
+    }
+
+    override fun replaceRangeWithAnnotatedText(range: TextRange, text: String) {
+        if (isIncorrect(range)) {
+            return
+        }
+        val value = currentTextFieldValue ?: return
+        val replacement = annotatedReplacementEdit(value.text, value.selection, range, text) ?: return
+        edit {
+            finishComposingText()
+            setSelection(replacement.range.start, replacement.range.end)
+            commitText(replacement.text, 1)
+            setSelection(replacement.selection.start, replacement.selection.end)
         }
     }
 
